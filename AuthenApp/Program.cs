@@ -1,6 +1,7 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using AuthenApp.Data;
+global using Microsoft.EntityFrameworkCore;
+global using AuthenApp.Data;
+global using Microsoft.AspNetCore.Identity;
+using AuthenApp.Services;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("AccountContext") ?? throw new InvalidOperationException("Connection string 'AccountContext' not found.");
 
@@ -13,10 +14,11 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     options.Password.RequireUppercase = false;
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireDigit = false;
-}).AddEntityFrameworkStores<AccountContext>();
+}).AddRoles<IdentityRole>().AddEntityFrameworkStores<AccountContext>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IRoleService, RoleService>();
 
 var app = builder.Build();
 
